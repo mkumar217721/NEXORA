@@ -910,3 +910,22 @@ a {
   color: #EA580C;
 }
 
+.dashboard-layout {
+  display: flex;
+  min-height: calc(100vh - 70px);
+  background: #F7F9FC;
+}
+
+.dashboard-main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+}
+
+@media (max-width: 900px) {
+  .dashboard-main {
+    padding: 16px;
+  }
+}
+
+
