@@ -928,4 +928,24 @@ a {
   }
 }
 
+.dashboard-mobile-menu {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  border: 1px solid #e5eaf2;
+  border-radius: 9px;
+  background: white;
+  color: #172b4d;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .dashboard-mobile-menu {
+    display: flex;
+  }
+}
+
 
