@@ -1,34 +1,33 @@
 
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+
+import healthRoutes from "./routes/healthRoutes.js";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// Global Middleware
 app.use(cors());
 app.use(express.json());
 
-// Home route
+// Home Route
 app.get("/", (req, res) => {
-  res.json({
-    message: "Welcome to Campus Pulse AI Backend!",
-    status: "Server is running"
-  });
-});
-
-// Health check
-app.get("/api/health", (req, res) => {
-  res.json({
+  res.status(200).json({
     success: true,
-    message: "Backend is healthy"
+    message: "Welcome to NEXORA Backend!",
+    status: "Server is running",
   });
 });
 
-// Start server
+// API Routes
+app.use("/api", healthRoutes);
+
+// Start Server
 app.listen(PORT, () => {
-  console.log(`Backend running at http://localhost:${PORT}`);
+  console.log(`NEXORA Backend running at http://localhost:${PORT}`);
 });
