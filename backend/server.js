@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import connectDB from "./config/db.js";
+import userRoutes from "./routes/userRoutes.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorMiddleware.js";
@@ -56,6 +57,7 @@ app.get("/", (req, res) => {
 
 // API Routes
 app.use("/api", healthRoutes);
+app.use("/api/users", userRoutes);
 
 // 404 Handler
 app.use(notFound);
