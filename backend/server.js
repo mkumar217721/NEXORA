@@ -4,13 +4,13 @@ import cors from "cors";
 import dotenv from "dotenv";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-
+import connectDB from "./config/db.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorMiddleware.js";
 
 dotenv.config();
-
+await connectDB();
 const app = express();
 
 const PORT = process.env.PORT || 5000;
