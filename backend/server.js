@@ -59,6 +59,7 @@ app.get("/", (req, res) => {
 // API Routes
 app.use("/api", healthRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/courses", courseRoutes);
 
 // 404 Handler
 app.use(notFound);
