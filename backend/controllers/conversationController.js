@@ -1,22 +1,12 @@
-
 import mongoose from "mongoose";
 import Conversation from "../models/Conversation.js";
 
 // CREATE CONVERSATION
 export const createConversation = async (req, res, next) => {
   try {
-    const { user, title } = req.body;
-
-    if (!user || !mongoose.isValidObjectId(user)) {
-      return res.status(400).json({
-        success: false,
-        message: "Valid user ID is required",
-      });
-    }
-
     const conversation = await Conversation.create({
-      user,
-      title: title || "New Conversation",
+      user: req.user._id,
+      title: req.body.title || "New Conversation",
       messages: [],
     });
 
@@ -30,25 +20,12 @@ export const createConversation = async (req, res, next) => {
   }
 };
 
-// GET ALL CONVERSATIONS
+// GET ALL USER CONVERSATIONS
 export const getConversations = async (req, res, next) => {
   try {
-    const filter = {};
-
-    if (req.query.user) {
-      if (!mongoose.isValidObjectId(req.query.user)) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid user ID",
-        });
-      }
-
-      filter.user = req.query.user;
-    }
-
-    const conversations = await Conversation.find(filter)
-      .populate("user", "name email")
-      .sort({ updatedAt: -1 });
+    const conversations = await Conversation.find({
+      user: req.user._id,
+    }).sort({ updatedAt: -1 });
 
     res.status(200).json({
       success: true,
@@ -70,8 +47,10 @@ export const getConversationById = async (req, res, next) => {
       });
     }
 
-    const conversation = await Conversation.findById(req.params.id)
-      .populate("user", "name email");
+    const conversation = await Conversation.findOne({
+      _id: req.params.id,
+      user: req.user._id,
+    });
 
     if (!conversation) {
       return res.status(404).json({
@@ -89,27 +68,33 @@ export const getConversationById = async (req, res, next) => {
   }
 };
 
-// ADD MESSAGE TO CONVERSATION
+// ADD MESSAGE
 export const addMessage = async (req, res, next) => {
   try {
     const { role, content } = req.body;
 
-    if (!["user", "assistant"].includes(role) || !content?.trim()) {
+    if (
+      !["user", "assistant"].includes(role) ||
+      typeof content !== "string" ||
+      !content.trim()
+    ) {
       return res.status(400).json({
         success: false,
         message: "Valid role and message content are required",
       });
     }
 
-    const conversation = await Conversation.findByIdAndUpdate(
-      req.params.id,
-      {
-        $push: {
-          messages: { role, content: content.trim() },
-        },
-      },
-      { new: true, runValidators: true }
-    );
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid conversation ID",
+      });
+    }
+
+    const conversation = await Conversation.findOne({
+      _id: req.params.id,
+      user: req.user._id,
+    });
 
     if (!conversation) {
       return res.status(404).json({
@@ -117,6 +102,13 @@ export const addMessage = async (req, res, next) => {
         message: "Conversation not found",
       });
     }
+
+    conversation.messages.push({
+      role,
+      content: content.trim(),
+    });
+
+    await conversation.save();
 
     res.status(200).json({
       success: true,
@@ -131,6 +123,13 @@ export const addMessage = async (req, res, next) => {
 // UPDATE CONVERSATION
 export const updateConversation = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid conversation ID",
+      });
+    }
+
     const updates = {};
 
     if (req.body.title !== undefined) {
@@ -141,10 +140,16 @@ export const updateConversation = async (req, res, next) => {
       updates.isArchived = req.body.isArchived;
     }
 
-    const conversation = await Conversation.findByIdAndUpdate(
-      req.params.id,
+    const conversation = await Conversation.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user._id,
+      },
       updates,
-      { new: true, runValidators: true }
+      {
+        new: true,
+        runValidators: true,
+      }
     );
 
     if (!conversation) {
@@ -167,7 +172,17 @@ export const updateConversation = async (req, res, next) => {
 // DELETE CONVERSATION
 export const deleteConversation = async (req, res, next) => {
   try {
-    const conversation = await Conversation.findByIdAndDelete(req.params.id);
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid conversation ID",
+      });
+    }
+
+    const conversation = await Conversation.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user._id,
+    });
 
     if (!conversation) {
       return res.status(404).json({
