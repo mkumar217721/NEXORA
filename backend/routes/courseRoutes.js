@@ -27,18 +27,17 @@ router.post(
   createCourse
 );
 
-// Only Faculty and Admin can update courses
 router.put(
   "/:id",
   authorizeRoles("faculty", "admin"),
+  checkCourseOwnership,
   updateCourse
 );
 
-// Only Faculty and Admin can delete courses
 router.delete(
   "/:id",
   authorizeRoles("faculty", "admin"),
+  checkCourseOwnership,
   deleteCourse
 );
-
 export default router;
