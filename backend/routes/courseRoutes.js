@@ -7,7 +7,7 @@ import {
   updateCourse,
   deleteCourse,
 } from "../controllers/courseController.js";
-
+import checkCourseOwnership from "../middleware/courseOwnership.js";
 import protect from "../middleware/authMiddleware.js";
 import authorizeRoles from "../middleware/roleMiddleware.js";
 
