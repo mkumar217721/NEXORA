@@ -63,6 +63,7 @@ app.use("/api", healthRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/conversations", conversationRoutes);
+app.use("/api/auth", authRoutes);
 // 404 Handler
 app.use(notFound);
 
