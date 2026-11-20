@@ -6,8 +6,8 @@ import chromadb
 
 
 # Store the vector database inside ai-service/chroma_db
-BASE_DIR = Path(__file__).resolve().parent.parent
-CHROMA_DB_PATH = BASE_DIR / "chroma_db"
+CHROMA_DB_PATH = Path("C:/nexora_test/chroma_db")
+CHROMA_DB_PATH.mkdir(parents=True, exist_ok=True)
 
 # Create a persistent ChromaDB client
 client = chromadb.PersistentClient(
