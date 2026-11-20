@@ -1,4 +1,7 @@
 fastapi
 uvicorn[standard]
 python-dotenv
-openai
+google-genai
+chromadb
+pymupdf
+python-multipart
