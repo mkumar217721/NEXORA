@@ -1,5 +1,5 @@
 
-import fitz
+import pymupdf
 
 
 def extract_text_from_pdf(file_path: str) -> str:
@@ -8,7 +8,7 @@ def extract_text_from_pdf(file_path: str) -> str:
     """
 
     try:
-        document = fitz.open(file_path)
+        document = pymupdf.open(file_path)
 
         extracted_text = []
 

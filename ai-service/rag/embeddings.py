@@ -7,8 +7,16 @@ from google.genai import types
 
 load_dotenv()
 
+API_KEY = os.getenv("GEMINI_API_KEY")
+
+if not API_KEY:
+    raise RuntimeError(
+        "GEMINI_API_KEY is not configured. Add it to ai-service/.env."
+    )
+
 client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
+    api_key=API_KEY,
+    http_options={"timeout": 30000}
 )
 
 EMBEDDING_MODEL = "gemini-embedding-001"
