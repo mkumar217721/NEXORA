@@ -1,23 +1,28 @@
 
+
 from pathlib import Path
 from uuid import uuid4
 
 import chromadb
 
 
-# Store the vector database inside ai-service/chroma_db
+# Persistent ChromaDB location
 CHROMA_DB_PATH = Path("C:/nexora_test/chroma_db")
 CHROMA_DB_PATH.mkdir(parents=True, exist_ok=True)
+
 
 # Create a persistent ChromaDB client
 client = chromadb.PersistentClient(
     path=str(CHROMA_DB_PATH)
 )
 
+
 # Create or connect to the NEXORA collection
 collection = client.get_or_create_collection(
     name="nexora_knowledge",
-    metadata={"description": "NEXORA educational documents"}
+    metadata={
+        "description": "NEXORA educational documents"
+    }
 )
 
 
@@ -28,6 +33,7 @@ def add_documents(
 ) -> int:
     """
     Store text chunks and their embeddings in ChromaDB.
+    Replace previously stored chunks from the same source.
     """
 
     if len(chunks) != len(embeddings):
@@ -37,6 +43,11 @@ def add_documents(
 
     if not chunks:
         raise ValueError("No text chunks provided.")
+
+    # Remove older chunks from the same source
+    collection.delete(
+        where={"source": source}
+    )
 
     ids = [str(uuid4()) for _ in chunks]
 
@@ -67,10 +78,14 @@ def search_documents(
     """
 
     if not query_embedding:
-        raise ValueError("Query embedding cannot be empty.")
+        raise ValueError(
+            "Query embedding cannot be empty."
+        )
 
     if n_results <= 0:
-        raise ValueError("n_results must be greater than zero.")
+        raise ValueError(
+            "n_results must be greater than zero."
+        )
 
     total_documents = collection.count()
 
@@ -80,7 +95,11 @@ def search_documents(
     results = collection.query(
         query_embeddings=[query_embedding],
         n_results=min(n_results, total_documents),
-        include=["documents", "metadatas", "distances"]
+        include=[
+            "documents",
+            "metadatas",
+            "distances"
+        ]
     )
 
     documents = results.get("documents", [[]])[0]
