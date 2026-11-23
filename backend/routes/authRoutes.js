@@ -5,6 +5,7 @@ import {
   signup,
   login,
   getMe,
+  updateMe,
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -18,6 +19,7 @@ router.post("/login", login);
 
 // Protected user routes
 router.get("/me", protect, getMe);
+router.patch("/me", protect, updateMe);
 
 // Role-based access control routes
 router.get("/student", protect, authorizeRoles("student"), (req, res) => {

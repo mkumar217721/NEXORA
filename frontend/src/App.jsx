@@ -9,6 +9,12 @@ import Sidebar from "./components/Sidebar";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import Assistant from "./pages/Assistant";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Campus from "./pages/Campus";
+import Attendance from "./pages/Attendance";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { AuthProvider } from "./context/AuthContext";
 
 function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -39,14 +45,19 @@ function DashboardLayout() {
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
-
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/dashboard" element={<DashboardLayout />} />
-        <Route path="/assistant" element={<Assistant />} />
-        <Route path="*" element={<Home />} />
-      </Routes>
+      <AuthProvider>
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>} />
+          <Route path="/assistant" element={<ProtectedRoute><Assistant /></ProtectedRoute>} />
+          <Route path="/campus" element={<ProtectedRoute><Campus /></ProtectedRoute>} />
+          <Route path="/attendance" element={<ProtectedRoute><Attendance /></ProtectedRoute>} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

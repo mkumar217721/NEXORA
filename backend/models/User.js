@@ -33,6 +33,17 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+
+    academicProfile: {
+      college: { type: String, trim: true, default: "" },
+      program: { type: String, trim: true, default: "" },
+      department: { type: String, trim: true, default: "" },
+      branch: { type: String, trim: true, default: "" },
+      academicYear: { type: String, trim: true, default: "" },
+      semester: { type: String, trim: true, default: "" },
+      section: { type: String, trim: true, default: "" },
+      academicSession: { type: String, trim: true, default: "" },
+    },
   },
   {
     timestamps: true,

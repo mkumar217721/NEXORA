@@ -9,8 +9,10 @@ import {
   MessageSquare,
   Home,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
+  const { isAuthenticated, user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navLinks = [
@@ -28,6 +30,16 @@ function Navbar() {
       name: "AI Assistant",
       path: "/assistant",
       icon: MessageSquare,
+    },
+    {
+      name: "Campus",
+      path: "/campus",
+      icon: LayoutDashboard,
+    },
+    {
+      name: "Attendance",
+      path: "/attendance",
+      icon: LayoutDashboard,
     },
   ];
 
@@ -73,12 +85,13 @@ function Navbar() {
 
         {/* Right Side */}
         <div className="navbar-actions">
-          <Link
-            to="/assistant"
-            className="navbar-cta"
-          >
-            Try AI Assistant
-          </Link>
+          {isAuthenticated ? (
+            <button className="navbar-cta navbar-logout" onClick={logout}>
+              {user?.name ? `Logout (${user.name})` : "Logout"}
+            </button>
+          ) : (
+            <Link to="/login" className="navbar-cta">Sign in</Link>
+          )}
 
           {/* Mobile Menu Button */}
           <button
@@ -114,13 +127,13 @@ function Navbar() {
             );
           })}
 
-          <Link
-            to="/assistant"
-            className="mobile-nav-cta"
-            onClick={closeMenu}
-          >
-            Try AI Assistant
-          </Link>
+          {isAuthenticated ? (
+            <button className="mobile-nav-cta mobile-nav-button" onClick={() => { logout(); closeMenu(); }}>
+              Sign out
+            </button>
+          ) : (
+            <Link to="/login" className="mobile-nav-cta" onClick={closeMenu}>Sign in</Link>
+          )}
         </nav>
       )}
     </header>

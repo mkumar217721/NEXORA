@@ -10,15 +10,23 @@ import healthRoutes from "./routes/healthRoutes.js";
 import courseRoutes from "./routes/courseRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import conversationRoutes from "./routes/conversationRoutes.js";
+import campusRoutes from "./routes/campusRoutes.js";
+import attendanceRoutes from "./routes/attendanceRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorMiddleware.js";
+import validateEnvironment from "./config/env.js";
 
 dotenv.config();
+validateEnvironment();
 await connectDB();
 const app = express();
 
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+const allowedOrigins = CLIENT_URL.split(",").map((origin) => origin.trim());
+app.set("trust proxy", 1);
 
 // Security Headers
 app.use(helmet());
@@ -26,7 +34,10 @@ app.use(helmet());
 // CORS Configuration
 app.use(
   cors({
-    origin: CLIENT_URL,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error("Origin is not allowed by CORS"));
+    },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
   })
@@ -63,6 +74,10 @@ app.use("/api", healthRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/conversations", conversationRoutes);
+app.use("/api/campus", campusRoutes);
+app.use("/api/attendance", attendanceRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/ai", aiRoutes);
 app.use("/api/auth", authRoutes);
 // 404 Handler
 app.use(notFound);

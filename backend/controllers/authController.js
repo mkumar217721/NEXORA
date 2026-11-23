@@ -161,3 +161,34 @@ export const getMe = async (req, res) => {
     },
   });
 };
+
+export const updateMe = async (req, res, next) => {
+  try {
+    const updates = {};
+
+    if (req.body.name !== undefined) {
+      const name = String(req.body.name).trim();
+      if (!name) {
+        return res.status(400).json({ success: false, message: "Name cannot be empty" });
+      }
+      updates.name = name;
+    }
+
+    if (req.body.email !== undefined) {
+      const email = String(req.body.email).trim().toLowerCase();
+      if (!email || !email.includes("@")) {
+        return res.status(400).json({ success: false, message: "A valid email is required" });
+      }
+      updates.email = email;
+    }
+
+    const user = await User.findByIdAndUpdate(req.user._id, updates, {
+      new: true,
+      runValidators: true,
+    }).select("-password");
+
+    res.status(200).json({ success: true, message: "Profile updated successfully", data: user });
+  } catch (error) {
+    next(error);
+  }
+};

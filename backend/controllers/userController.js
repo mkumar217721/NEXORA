@@ -1,5 +1,6 @@
 
 import User from "../models/User.js";
+import bcrypt from "bcryptjs";
 
 // CREATE USER
 export const createUser = async (req, res, next) => {
@@ -13,7 +14,8 @@ export const createUser = async (req, res, next) => {
       });
     }
 
-    const existingUser = await User.findOne({ email });
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUser = await User.findOne({ email: normalizedEmail });
 
     if (existingUser) {
       return res.status(409).json({
@@ -24,8 +26,8 @@ export const createUser = async (req, res, next) => {
 
     const user = await User.create({
       name,
-      email,
-      password,
+      email: normalizedEmail,
+      password: await bcrypt.hash(password, 12),
       role,
     });
 

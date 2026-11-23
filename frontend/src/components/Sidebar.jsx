@@ -26,6 +26,16 @@ function Sidebar({ isOpen = false, onClose = () => {} }) {
       path: "/assistant",
       icon: MessageSquare,
     },
+    {
+      name: "Campus Services",
+      path: "/campus",
+      icon: GraduationCap,
+    },
+    {
+      name: "Attendance",
+      path: "/attendance",
+      icon: GraduationCap,
+    },
   ];
 
   return (
