@@ -11,7 +11,7 @@ from tools.knowledge_tool import search_knowledge
 
 load_dotenv()
 
-API_KEY = os.getenv("GEMINI_API_KEY")
+API_KEY = os.getenv("AQ.Ab8RN6Ig-H47RHRz3cUzEidnhBtvUs96I5wVSi8SceTMd1fk_g")
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
 if not API_KEY:
